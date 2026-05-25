@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP — Fechamento Diário | Ragga Gestão + Educação</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4f8;--surface: #ffffff;--surface-2: #f7f9fc;--border: #dfe4ed;--text: #1a2332;--text-muted: #6b7a8d;
+    --ragga: #2847b8;--ragga-bg: rgba(40,71,184,0.06);
+    --green: #16a34a;--green-bg: rgba(22,163,74,0.07);--red: #dc2626;--red-bg: rgba(220,38,38,0.06);
+    --amber: #d97706;--amber-bg: rgba(217,119,6,0.07);--purple: #7c3aed;--purple-bg: rgba(124,58,237,0.06);
+    --cyan: #0891b2;--cyan-bg: rgba(8,145,178,0.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:24px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .container{max-width:900px;margin:0 auto}
+  .header{background:var(--ragga);border-radius:16px;padding:32px 40px;margin-bottom:28px;position:relative;overflow:hidden;color:#fff}
+  .header::before{content:'';position:absolute;top:-50%;right:-8%;width:420px;height:420px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%}
+  .header h1{font-size:26px;font-weight:700;z-index:1;position:relative}
+  .header .sub{color:rgba(255,255,255,0.65);font-size:13px;margin-top:6px;z-index:1;position:relative}
+  .header .version{position:absolute;top:20px;right:28px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 14px;font-size:11px;font-weight:700;z-index:1}
+
+  .toc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:24px}
+  .toc h2{font-size:16px;font-weight:700;color:var(--ragga);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .toc ul{list-style:none;padding:0}
+  .toc li{padding:8px 0;border-bottom:1px solid #eef1f6;font-size:14px;display:flex;align-items:center;gap:10px}
+  .toc li:last-child{border-bottom:none}
+  .toc .step-num{background:var(--ragga);color:#fff;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+
+  .phase{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:20px;position:relative}
+  .phase-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+  .phase-num{background:var(--ragga);color:#fff;border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+  .phase-title{font-size:18px;font-weight:700;color:var(--ragga)}
+  .phase-sub{font-size:12px;color:var(--text-muted);margin-top:3px}
+
+  .step{background:var(--surface-2);border-radius:10px;padding:18px 20px;margin-bottom:12px;border-left:4px solid var(--border);position:relative}
+  .step.source-sicredi{border-left-color:var(--green)}
+  .step.source-cloudfy{border-left-color:var(--purple)}
+  .step.source-manual{border-left-color:var(--amber)}
+  .step.source-calc{border-left-color:var(--cyan)}
+  .step.source-ia{border-left-color:var(--ragga)}
+  .step-title{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .step-body{font-size:13px;color:var(--text-muted);line-height:1.7}
+  .step-body ul{margin:8px 0 0 20px}
+  .step-body li{margin-bottom:4px}
+
+  .source-tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:.3px}
+  .tag-sicredi{background:var(--green-bg);color:var(--green)}
+  .tag-cloudfy{background:var(--purple-bg);color:var(--purple)}
+  .tag-manual{background:var(--amber-bg);color:var(--amber)}
+  .tag-calc{background:var(--cyan-bg);color:var(--cyan)}
+  .tag-ia{background:var(--ragga-bg);color:var(--ragga)}
+
+  .data-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:12px}
+  .data-box .data-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px}
+  .data-box code{background:var(--surface-2);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px}
+
+  .auto-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;margin-left:8px}
+  .auto-full{background:var(--green-bg);color:var(--green)}
+  .auto-partial{background:var(--amber-bg);color:var(--amber)}
+  .auto-manual{background:var(--red-bg);color:var(--red)}
+
+  .output-section{background:linear-gradient(135deg,var(--ragga-bg) 0%,rgba(124,58,237,0.04) 100%);border:2px solid var(--ragga);border-radius:14px;padding:28px;margin-bottom:20px}
+  .output-section h3{font-size:16px;font-weight:700;color:var(--ragga);margin-bottom:16px}
+
+  .flow-diagram{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:20px;text-align:center}
+  .flow-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .flow-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:12px;font-weight:600;min-width:140px;text-align:center}
+  .flow-box.source{border-color:var(--green);background:var(--green-bg)}
+  .flow-box.process{border-color:var(--ragga);background:var(--ragga-bg)}
+  .flow-box.output{border-color:var(--purple);background:var(--purple-bg)}
+  .flow-arrow{font-size:20px;color:var(--text-muted)}
+
+  .alert{border-radius:8px;padding:12px 16px;font-size:12px;display:flex;gap:10px;align-items:flex-start;margin:16px 0;line-height:1.5}
+  .alert.info{background:var(--ragga-bg);border:1px solid rgba(40,71,184,.12)}
+  .alert.warn{background:var(--amber-bg);border:1px solid rgba(217,119,6,.15)}
+  .alert.ok{background:var(--green-bg);border:1px solid rgba(22,163,74,.15)}
+  .alert .alert-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0}
+  th{text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);padding:8px 12px;border-bottom:2px solid var(--border);background:var(--surface-2)}
+  td{padding:8px 12px;font-size:12px;border-bottom:1px solid #eef1f6}
+  tr:last-child td{border-bottom:none}
+
+  .stamp{text-align:center;font-size:10px;color:var(--text-muted);margin-top:28px;padding-top:16px;border-top:1px solid var(--border)}
+
+  @media (max-width: 768px) {
+    body{padding:12px}
+    .header{padding:20px 24px}.header h1{font-size:20px}
+    .phase{padding:20px}
+    .step{padding:14px 16px}
+    .flow-row{flex-direction:column;gap:6px}
+    .flow-arrow{transform:rotate(90deg)}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="version">v1.0 — Mai/2026</div>
+  <h1>📋 POP — Fechamento Diário de Loja</h1>
+  <div class="sub">Procedimento Operacional Padrão · Ragga Gestão + Educação · Unidade Bigg's 13</div>
+</div>
+
+<!-- ═══ PAINEL VISUAL — INDICADORES DO PROCESSO ═══ -->
+<div style="background:var(--surface);border:2px solid var(--ragga);border-radius:16px;padding:28px;margin-bottom:24px;">
+  <h3 style="font-size:16px;font-weight:700;color:var(--ragga);margin-bottom:20px;display:flex;align-items:center;gap:8px;">📊 Painel de Indicadores do Processo</h3>
+
+  <!-- ROW 1: Fontes de dados -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">📥 Fontes de Dados (Inputs)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+    <div style="background:var(--green-bg);border:1px solid rgba(22,163,74,.15);border-radius:10px;padding:14px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:4px;">🏦</div>
+      <div style="font-size:13px;font-weight:700;color:var(--green);">Sicredi</div>
+      <div style="font-size:10px;color:var(--text-muted);">Extrato bancário (.xlsx)</div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:4px;">Saldos · Créditos · Débitos</div>
+    </div>
+    <div style="background:var(--purple-bg);border:1px solid rgba(124,58,237,.15);border-radius:10px;padding:14px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:4px;">☁️</div>
+      <div style="font-size:13px;font-weight:700;color:var(--purple);">CloudFy</div>
+      <div style="font-size:10px;color:var(--text-muted);">9 relatórios da loja</div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:4px;">Fat · Canais · Cancel. · Brindes · Caixa</div>
+    </div>
+    <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.15);border-radius:10px;padding:14px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:4px;">📋</div>
+      <div style="font-size:13px;font-weight:700;color:var(--amber);">Contas a Pagar</div>
+      <div style="font-size:10px;color:var(--text-muted);">Planilha → CloudFy (jun/26)</div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:4px;">CMV · CMO · OPEX · Empréstimo</div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Relatórios CloudFy -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">☁️ Relatórios CloudFy (9 extrações)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;">
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">📊</span><div><div style="font-size:11px;font-weight:700;">Tela Inicial</div><div style="font-size:9px;color:var(--text-muted)">Fat. bruto · TM · Clientes</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">💳</span><div><div style="font-size:11px;font-weight:700;">Cupons de Venda</div><div style="font-size:9px;color:var(--text-muted)">Formas de pagamento</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">📡</span><div><div style="font-size:11px;font-weight:700;">Canais de Venda</div><div style="font-size:9px;color:var(--text-muted)">Salão · Delivery · iFood</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">🎁</span><div><div style="font-size:11px;font-weight:700;">Descontos</div><div style="font-size:9px;color:var(--text-muted)">Brindes · Motivo</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">❌</span><div><div style="font-size:11px;font-weight:700;">Estornos + Cancelados</div><div style="font-size:9px;color:var(--text-muted)">Valor · Motivo · Ped.</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">🩸</span><div><div style="font-size:11px;font-weight:700;">Sangria</div><div style="font-size:9px;color:var(--text-muted)">Depósitos do caixa</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">💸</span><div><div style="font-size:11px;font-weight:700;">Retiradas de Caixa</div><div style="font-size:9px;color:var(--text-muted)">CMO · Free · Segurança</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">📋</span><div><div style="font-size:11px;font-weight:700;">Contas a Pagar</div><div style="font-size:9px;color:var(--text-muted)">CMV · OPEX · Empréstimo</div></div></div>
+    <div style="background:var(--surface-2);border:1px solid #eef1f6;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">🧾</span><div><div style="font-size:11px;font-weight:700;">Conciliador Fech.</div><div style="font-size:9px;color:var(--text-muted)">Caixas · Operadores</div></div></div>
+  </div>
+
+  <!-- ROW 3: Conciliação de Recebíveis -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">🏦 Conciliação de Recebíveis — Prazos de Liquidação</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+    <div style="background:var(--green-bg);border:1px solid rgba(22,163,74,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--green);">DÉBITO</div>
+      <div style="font-size:18px;font-weight:700;color:var(--green);margin:4px 0;">D+1</div>
+      <div style="font-size:10px;color:var(--text-muted);">Taxa 0,99%</div>
+    </div>
+    <div style="background:var(--green-bg);border:1px solid rgba(22,163,74,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--green);">CRÉDITO</div>
+      <div style="font-size:18px;font-weight:700;color:var(--green);margin:4px 0;">D+1</div>
+      <div style="font-size:10px;color:var(--text-muted);">Taxa 2,70%</div>
+    </div>
+    <div style="background:var(--green-bg);border:1px solid rgba(22,163,74,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--green);">PIX</div>
+      <div style="font-size:18px;font-weight:700;color:var(--green);margin:4px 0;">D+0</div>
+      <div style="font-size:10px;color:var(--text-muted);">Sem taxa</div>
+    </div>
+    <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--amber);">DINHEIRO</div>
+      <div style="font-size:18px;font-weight:700;color:var(--amber);margin:4px 0;">Sem.</div>
+      <div style="font-size:10px;color:var(--text-muted);">Sem taxa</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+    <div style="background:var(--purple-bg);border:1px solid rgba(124,58,237,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--purple);">VOUCHER</div>
+      <div style="font-size:18px;font-weight:700;color:var(--purple);margin:4px 0;">D+30</div>
+      <div style="font-size:10px;color:var(--text-muted);">Variável</div>
+    </div>
+    <div style="background:var(--purple-bg);border:1px solid rgba(124,58,237,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--purple);">PGTO ONLINE</div>
+      <div style="font-size:18px;font-weight:700;color:var(--purple);margin:4px 0;">D+30</div>
+      <div style="font-size:10px;color:var(--text-muted);">Variável</div>
+    </div>
+    <div style="background:var(--purple-bg);border:1px solid rgba(124,58,237,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--purple);">iFOOD</div>
+      <div style="font-size:18px;font-weight:700;color:var(--purple);margin:4px 0;">D+30</div>
+      <div style="font-size:10px;color:var(--text-muted);">Comissão iFood</div>
+    </div>
+    <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:10px;font-weight:700;color:var(--amber);">COLAB. PRAZO</div>
+      <div style="font-size:18px;font-weight:700;color:var(--amber);margin:4px 0;">Folha</div>
+      <div style="font-size:10px;color:var(--text-muted);">Sem taxa</div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Cálculos / Entregáveis -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">🧮 Cálculos Automáticos (IA)</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+    <div style="background:var(--ragga-bg);border:1px solid rgba(40,71,184,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:14px;margin-bottom:2px;">💰</div>
+      <div style="font-size:10px;font-weight:700;color:var(--ragga);">Taxas Cartão</div>
+      <div style="font-size:9px;color:var(--text-muted)">Déb 0,99% · Créd 2,70%</div>
+    </div>
+    <div style="background:var(--ragga-bg);border:1px solid rgba(40,71,184,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:14px;margin-bottom:2px;">🏦</div>
+      <div style="font-size:10px;font-weight:700;color:var(--ragga);">Conciliação</div>
+      <div style="font-size:9px;color:var(--text-muted)">Esperado vs. Recebido</div>
+    </div>
+    <div style="background:var(--ragga-bg);border:1px solid rgba(40,71,184,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:14px;margin-bottom:2px;">📈</div>
+      <div style="font-size:10px;font-weight:700;color:var(--ragga);">DRE Diária</div>
+      <div style="font-size:9px;color:var(--text-muted)">RB → RL → LB → Resultado</div>
+    </div>
+    <div style="background:var(--ragga-bg);border:1px solid rgba(40,71,184,.12);border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:14px;margin-bottom:2px;">📊</div>
+      <div style="font-size:10px;font-weight:700;color:var(--ragga);">Indicadores</div>
+      <div style="font-size:9px;color:var(--text-muted)">% Cancel. · % Brindes · Mix</div>
+    </div>
+  </div>
+
+  <!-- ROW 5: Entregáveis -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">📤 Entregáveis (Outputs)</div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+    <div style="background:linear-gradient(135deg,var(--green-bg),rgba(22,163,74,0.12));border:1px solid rgba(22,163,74,.2);border-radius:10px;padding:16px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:6px;">📊</div>
+      <div style="font-size:13px;font-weight:700;color:var(--green);">Relatório HTML</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">3 abas: Financeiro · Print · Caixa & Auditoria</div>
+    </div>
+    <div style="background:linear-gradient(135deg,var(--green-bg),rgba(22,163,74,0.12));border:1px solid rgba(22,163,74,.2);border-radius:10px;padding:16px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:6px;">📱</div>
+      <div style="font-size:13px;font-weight:700;color:var(--green);">WhatsApp (CEO)</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">2 msgs: Financeiro + Operacional + prints</div>
+    </div>
+  </div>
+</div>
+
+<!-- VISÃO GERAL DO FLUXO -->
+<div class="flow-diagram">
+  <h3 style="font-size:14px;font-weight:700;color:var(--ragga);margin-bottom:18px;">🔄 Fluxo Geral do Processo</h3>
+  <div class="flow-row">
+    <div class="flow-box source">🏦 Sicredi<br><span style="font-size:10px;color:var(--text-muted)">Extrato bancário</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box source">☁️ CloudFy<br><span style="font-size:10px;color:var(--text-muted)">8 relatórios</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box source">📋 Contas a Pagar<br><span style="font-size:10px;color:var(--text-muted)">Planilha → CloudFy</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box process">🤖 IA (Claude)<br><span style="font-size:10px;color:var(--text-muted)">Processamento</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box output">📊 Relatório<br><span style="font-size:10px;color:var(--text-muted)">HTML + WhatsApp</span></div>
+  </div>
+  <div style="font-size:11px;color:var(--text-muted);margin-top:12px;">⏱️ Tempo estimado manual: ~45 min · Automatizado via IA: ~5 min</div>
+</div>
+
+<!-- SUMÁRIO -->
+<div class="toc">
+  <h2>📑 Sumário das Etapas</h2>
+  <ul>
+    <li><div class="step-num">1</div> <strong>Extração do Extrato Bancário</strong> — Sicredi (Excel)</li>
+    <li><div class="step-num">2</div> <strong>Extração dos Relatórios CloudFy</strong> — 7 relatórios da loja</li>
+    <li><div class="step-num">3</div> <strong>Cálculos e Indicadores</strong> — Taxas, conciliação, DRE</li>
+    <li><div class="step-num">4</div> <strong>Montagem dos Entregáveis</strong> — HTML (3 abas) + texto WhatsApp</li>
+    <li><div class="step-num">5</div> <strong>Envio ao CEO</strong> — WhatsApp (texto + prints)</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     FASE 1 — EXTRATO BANCÁRIO          -->
+<!-- ═══════════════════════════════════════ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">1</div>
+    <div>
+      <div class="phase-title">Extração do Extrato Bancário</div>
+      <div class="phase-sub">Fonte: Sicredi Internet Banking · Formato: Excel (.xlsx)</div>
+    </div>
+  </div>
+
+  <div class="step source-sicredi">
+    <div class="step-title">🏦 Acessar Sicredi e exportar extrato <span class="source-tag tag-sicredi">SICREDI</span> <span class="auto-badge auto-partial">⚡ Automatizável</span></div>
+    <div class="step-body">
+      <ul>
+        <li>Acessar internet banking Sicredi → Conta corrente → Extrato</li>
+        <li>Selecionar período: <strong>dia do fechamento</strong> (ex: 21/05/2026)</li>
+        <li>Exportar em Excel (.xlsx)</li>
+        <li>Salvar com padrão: <code>extrato_sicredi_DDMMAAAA.xlsx</code></li>
+      </ul>
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados extraídos do extrato</div>
+      <table>
+        <tr><th>Campo</th><th>Descrição</th><th>Uso no Relatório</th></tr>
+        <tr><td><code>saldo_inicial</code></td><td>Saldo de abertura do dia</td><td>Big number: Saldo Inicial</td></tr>
+        <tr><td><code>saldo_final</code></td><td>Saldo de fechamento do dia</td><td>Big number: Saldo Final</td></tr>
+        <tr><td><code>creditos_credito</code></td><td>Entradas de cartão crédito (D+1)</td><td>Conciliação bancária</td></tr>
+        <tr><td><code>creditos_debito</code></td><td>Entradas de cartão débito (D+1)</td><td>Conciliação bancária</td></tr>
+        <tr><td><code>creditos_pix</code></td><td>Entradas de PIX (D+0)</td><td>Conciliação bancária</td></tr>
+        <tr><td><code>debitos_boletos</code></td><td>Boletos pagos (CMV, OPEX)</td><td>Contas pagas / DRE</td></tr>
+        <tr><td><code>debitos_emprestimos</code></td><td>Transferências entre lojas</td><td>Saídas (não entra DRE)</td></tr>
+        <tr><td><code>total_entradas</code></td><td>Soma de todos os créditos</td><td>Big number: (+) Entradas</td></tr>
+        <tr><td><code>total_saidas</code></td><td>Soma de todos os débitos</td><td>Big number: (−) Saídas</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="alert info">
+    <div class="alert-icon">💡</div>
+    <div><strong>Automação IA:</strong> O extrato Excel pode ser enviado diretamente ao Claude. A IA lê o arquivo, identifica saldos, classifica cada lançamento (crédito cartão, débito cartão, PIX, boleto, transferência) e extrai todos os campos automaticamente.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     FASE 2 — RELATÓRIOS CLOUDFY        -->
+<!-- ═══════════════════════════════════════ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">2</div>
+    <div>
+      <div class="phase-title">Extração dos Relatórios CloudFy</div>
+      <div class="phase-sub">Fonte: CloudFy ERP + Planilha Contas a Pagar · Loja: Bigg's 13 · 8 relatórios obrigatórios</div>
+    </div>
+  </div>
+
+  <div class="alert warn">
+    <div class="alert-icon">⚠️</div>
+    <div><strong>Pré-requisito:</strong> Acessar CloudFy → Selecionar loja <strong>Bigg's 13</strong> → Selecionar data do fechamento na tela inicial.</div>
+  </div>
+
+  <!-- 2.1 TELA INICIAL -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.1 Tela Inicial — Indicadores gerais <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Acessar tela inicial com a data selecionada. Extrair:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados da tela inicial</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>faturamento_bruto</code></td><td>R$ 25.850,40</td><td>Big number principal / DRE</td></tr>
+        <tr><td><code>ticket_medio</code></td><td>R$ 61,26</td><td>Indicador</td></tr>
+        <tr><td><code>clientes_atendidos</code></td><td>422</td><td>Indicador</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.2 CUPONS DE VENDA -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.2 Relatório: Cupons de Venda <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Relatórios → Cupons de Venda → Filtrar data. Extrair formas de pagamento:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: formas de pagamento</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>debito</code></td><td>R$ 8.635,12</td><td>Faturamento / Mix pgto / DRE</td></tr>
+        <tr><td><code>credito</code></td><td>R$ 9.455,27</td><td>Faturamento / Mix pgto / DRE</td></tr>
+        <tr><td><code>pix</code></td><td>R$ 2.248,72</td><td>Faturamento / Mix pgto</td></tr>
+        <tr><td><code>dinheiro</code></td><td>R$ 1.948,58</td><td>Faturamento / Mix pgto</td></tr>
+        <tr><td><code>voucher</code></td><td>R$ 567,76</td><td>Faturamento / Mix pgto</td></tr>
+        <tr><td><code>pgto_online</code></td><td>R$ 946,50</td><td>Faturamento / Mix pgto</td></tr>
+        <tr><td><code>vendas_a_prazo</code></td><td>R$ 2.048,45</td><td>Colab. a prazo / Folha</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.3 CANAIS DE VENDA -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.3 Relatório: Canais de Venda (Delivery) <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Relatórios → Canais de Venda (aba Delivery) → Filtrar data. Extrair:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: canais de venda</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>salao</code></td><td>R$ 22.289,01 (86%)</td><td>Canais de venda</td></tr>
+        <tr><td><code>delivery_total</code></td><td>R$ 3.561,39 (14%)</td><td>Canais de venda</td></tr>
+        <tr><td><code>whatsapp_tel</code></td><td>R$ 1.222,89 (5%)</td><td>Detalhamento delivery</td></tr>
+        <tr><td><code>ifood</code></td><td>R$ 971,03 (4%)</td><td>Detalhamento delivery</td></tr>
+        <tr><td><code>retirada</code></td><td>R$ 782,47 (3%)</td><td>Detalhamento delivery</td></tr>
+        <tr><td><code>delivery_direto</code></td><td>R$ 585,00 (2%)</td><td>Detalhamento delivery</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.4 DESCONTOS -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.4 Relatório: Descontos (Brindes) <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Relatórios → Descontos → Filtrar data. Extrair valor e motivo:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: brindes / descontos</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>brinde_total</code></td><td>R$ 239,60</td><td>Brindes / CMV na DRE</td></tr>
+        <tr><td><code>brinde_qtd</code></td><td>22 itens</td><td>Indicador</td></tr>
+        <tr><td><code>brinde_aniversariante</code></td><td>R$ 159,60 (4 cmd)</td><td>Detalhamento brindes</td></tr>
+        <tr><td><code>brinde_presente</code></td><td>R$ 80,00 (18 cmd)</td><td>Detalhamento brindes</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.5 ESTORNOS / CANCELAMENTOS -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.5 Relatório: Estornos + Pedidos Cancelados <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <strong>Estornos:</strong> Relatórios → Estornos → valor e justificativa.<br>
+      <strong>Cancelamentos:</strong> Relatórios → Pedidos → aba Cancelados (Delivery) + Pedidos gerais cancelados. Classificar por motivo.
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: cancelamentos</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>cancel_total</code></td><td>R$ 748,45</td><td>Cancelamentos / Deduções DRE</td></tr>
+        <tr><td><code>cancel_pedidos</code></td><td>35</td><td>Indicador</td></tr>
+        <tr><td><code>cancel_erro_op</code></td><td>R$ 598,02 (24 ped.)</td><td>Detalhamento por motivo</td></tr>
+        <tr><td><code>cancel_troca</code></td><td>R$ 95,30 (7 ped.)</td><td>Detalhamento por motivo</td></tr>
+        <tr><td><code>cancel_delivery</code></td><td>R$ 53,93 (2 ped.)</td><td>Detalhamento por motivo</td></tr>
+        <tr><td><code>cancel_desistencia</code></td><td>R$ 1,20 (2 ped.)</td><td>Detalhamento por motivo</td></tr>
+        <tr><td><code>estorno_valor</code></td><td>R$ 20,00</td><td>Retiradas / OPEX na DRE</td></tr>
+        <tr><td><code>estorno_motivo</code></td><td>Estorno Petit Gateau</td><td>Justificativa</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.6 SANGRIA -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.6 Relatório: Sangria <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Relatórios → Sangria → Filtrar data. Verificar quanto foi retirado do caixa para depósito:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: sangria</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>sangria_total</code></td><td>R$ 0,00</td><td>Indicador operacional</td></tr>
+        <tr><td><code>sangria_qtd</code></td><td>0</td><td>Indicador operacional</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.7 RETIRADAS DE CAIXA -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.7 Relatório: Pagamentos em Dinheiro / Retiradas de Caixa <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Relatórios → Pagamentos em Dinheiro → Retiradas de Caixa → Filtrar data. Extrair valor e motivo:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: retiradas de caixa</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>retirada_total</code></td><td>R$ 606,60</td><td>Retiradas / OPEX na DRE</td></tr>
+        <tr><td><code>retirada_cmo</code></td><td>R$ 606,60</td><td>CMO (Free/Segurança)</td></tr>
+        <tr><td><code>retirada_outros</code></td><td>R$ 0,00</td><td>Outros motivos</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2.8 CONTAS A PAGAR -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.8 Contas a Pagar — Classificação por Categoria <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-partial">⚡ Em transição</span></div>
+    <div class="step-body">
+      <strong>Fonte atual (até jun/2026):</strong> Planilha interna de contas a pagar (Excel).<br>
+      <strong>Fonte futura (a partir de jun/2026):</strong> CloudFy → Relatório de Contas a Pagar.<br><br>
+      Objetivo: classificar cada boleto/pagamento por categoria (CMV, CMO, OPEX, Empréstimo) e confrontar com o extrato bancário para garantir que todos os débitos do banco estão justificados.
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: contas a pagar classificadas</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>boletos_cmv</code></td><td>R$ 7.390,71</td><td>CMV na DRE</td></tr>
+        <tr><td><code>boletos_cmo</code></td><td>R$ 0,00</td><td>Desp. Operac. na DRE</td></tr>
+        <tr><td><code>boletos_opex</code></td><td>R$ 337,50</td><td>Desp. Operac. na DRE</td></tr>
+        <tr><td><code>emprestimos</code></td><td>R$ 23.165,00</td><td>Saídas (não entra DRE)</td></tr>
+        <tr><td><code>total_contas_pagas</code></td><td>R$ 30.555,71</td><td>Confrontar com débitos extrato</td></tr>
+      </table>
+    </div>
+    <div class="alert warn">
+      <div class="alert-icon">🔄</div>
+      <div><strong>Transição em andamento:</strong> Até a próxima semana (~jun/2026) a fonte será migrada da planilha Excel para o relatório de Contas a Pagar dentro do CloudFy, eliminando input manual de categorias.</div>
+    </div>
+    <div class="data-box">
+      <div class="data-label">Confronto extrato × contas a pagar</div>
+      <code>total_debitos_extrato == total_contas_pagas + outros_debitos</code><br>
+      <span style="font-size:11px;color:var(--text-muted);">Se não bater → investigar lançamentos não classificados ou débitos automáticos (tarifas bancárias, IOF, etc.)</span>
+    </div>
+  </div>
+
+  <!-- 2.9 INFORMAÇÕES DO CAIXA -->
+  <div class="step source-cloudfy">
+    <div class="step-title">2.9 Conciliador de Fechamento — Caixas Operados <span class="source-tag tag-cloudfy">CLOUDFY</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      CloudFy → Conciliador de Fechamento → Filtrar data. Verificar quantos caixas foram abertos, operadores por turno:
+    </div>
+    <div class="data-box">
+      <div class="data-label">Dados: caixas operados</div>
+      <table>
+        <tr><th>Campo</th><th>Exemplo</th><th>Uso</th></tr>
+        <tr><td><code>caixas_total</code></td><td>4</td><td>Indicador operacional</td></tr>
+        <tr><td><code>caixas_diurnos</code></td><td>2</td><td>Detalhamento</td></tr>
+        <tr><td><code>caixas_noturnos</code></td><td>2</td><td>Detalhamento</td></tr>
+        <tr><td><code>operadores[]</code></td><td>Rafaela, Thaís, Jocelene, Gabrielle</td><td>Lista por turno</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     FASE 3 — CÁLCULOS                  -->
+<!-- ═══════════════════════════════════════ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">3</div>
+    <div>
+      <div class="phase-title">Cálculos e Indicadores Derivados</div>
+      <div class="phase-sub">Processamento: IA ou manual · Todas as fórmulas padronizadas</div>
+    </div>
+  </div>
+
+  <div class="step source-calc">
+    <div class="step-title">3.1 Taxas de Cartão <span class="source-tag tag-calc">CÁLCULO</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <div class="data-box">
+        <code>taxa_debito = debito × 0,99%</code><br>
+        <code>taxa_credito = credito × 2,70%</code> (sendo 1,59% + 1,11%)<br>
+        <code>taxa_total = taxa_debito + taxa_credito</code><br>
+        <code>fat_liquido = fat_bruto − taxa_total</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="step source-calc">
+    <div class="step-title">3.2 Conciliação de Recebíveis <span class="source-tag tag-calc">CÁLCULO</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      Confrontar <strong>extrato bancário</strong> (Sicredi) × <strong>faturamento por forma de pagamento</strong> (CloudFy → Cupons de Venda), aplicando o histórico de recebimento (prazo de liquidação) e taxas pré-definidas.
+    </div>
+
+    <div class="data-box">
+      <div class="data-label">Histórico de Recebimento — Prazos de Liquidação</div>
+      <table>
+        <tr><th>Forma de Pagamento</th><th>Prazo</th><th>Taxa</th><th>Lógica de Conciliação</th></tr>
+        <tr><td><strong>Débito</strong></td><td><span class="source-tag tag-sicredi" style="font-size:10px">D+1</span></td><td><code>0,99%</code></td><td>Extrato de <strong>hoje</strong> → confrontar com fat. débito de <strong>ontem</strong></td></tr>
+        <tr><td><strong>Crédito</strong></td><td><span class="source-tag tag-sicredi" style="font-size:10px">D+1</span></td><td><code>2,70%</code></td><td>Extrato de <strong>hoje</strong> → confrontar com fat. crédito de <strong>ontem</strong></td></tr>
+        <tr><td><strong>PIX</strong></td><td><span class="source-tag tag-sicredi" style="font-size:10px">D+0</span></td><td><code>0,00%</code></td><td>Extrato de <strong>hoje</strong> → confrontar com fat. PIX de <strong>hoje</strong></td></tr>
+        <tr><td><strong>Dinheiro</strong></td><td><span class="source-tag" style="background:var(--amber-bg);color:var(--amber);font-size:10px">Semanal</span></td><td><code>0,00%</code></td><td>Depósito semanal → confrontar com acumulado da semana</td></tr>
+        <tr><td><strong>Voucher</strong></td><td><span class="source-tag" style="background:var(--purple-bg);color:var(--purple);font-size:10px">D+30</span></td><td>Variável</td><td>Extrato de <strong>D+30</strong> → confrontar com fat. voucher de 30 dias atrás</td></tr>
+        <tr><td><strong>Pgto Online</strong></td><td><span class="source-tag" style="background:var(--purple-bg);color:var(--purple);font-size:10px">D+30</span></td><td>Variável</td><td>Extrato de <strong>D+30</strong> → confrontar com fat. pgto online de 30 dias atrás</td></tr>
+        <tr><td><strong>iFood</strong></td><td><span class="source-tag" style="background:var(--purple-bg);color:var(--purple);font-size:10px">D+30</span></td><td>Comissão iFood</td><td>Repasse iFood mensal → confrontar com vendas iFood do período</td></tr>
+        <tr><td><strong>Vendas a Prazo (Colab.)</strong></td><td><span class="source-tag" style="background:var(--amber-bg);color:var(--amber);font-size:10px">Folha</span></td><td><code>0,00%</code></td><td>Desconto em folha mensal → confrontar com acumulado do mês</td></tr>
+      </table>
+    </div>
+
+    <div class="data-box">
+      <div class="data-label">Fórmulas de Conciliação — Pré-definidas para IA</div>
+      <strong>Para cada forma de pagamento (Déb/Créd):</strong><br>
+      <code>esperado = fat_bruto_forma × (1 − taxa)</code><br>
+      <code>recebido = valor_no_extrato_bancario</code><br>
+      <code>diferenca = recebido − esperado</code><br><br>
+      <strong>Para PIX:</strong><br>
+      <code>esperado = fat_pix_do_dia</code> (sem taxa)<br>
+      <code>recebido = pix_no_extrato</code><br>
+      <code>diferenca = recebido − esperado</code><br><br>
+      <strong>Taxas pré-definidas (fixas):</strong><br>
+      <code>TAXA_DEBITO = 0.0099</code> (0,99%)<br>
+      <code>TAXA_CREDITO = 0.0270</code> (2,70% = 1,59% + 1,11%)<br>
+      <code>TAXA_PIX = 0.00</code><br><br>
+      <strong>Referência temporal (qual fat. confrontar):</strong><br>
+      <code>extrato_dia_X → déb/créd ref. fat. dia_X−1</code> (D+1)<br>
+      <code>extrato_dia_X → pix ref. fat. dia_X</code> (D+0)<br>
+      <code>extrato_segunda → déb/créd acumula sex+sáb+dom</code> (weekend)<br>
+      <span style="font-size:10px;color:var(--text-muted)">⚠️ Em finais de semana, D+1 acumula e liquida tudo na segunda. Conciliação individual requer fat. de cada dia.</span>
+    </div>
+
+    <div class="data-box">
+      <div class="data-label">Prova de Caixa Bancário (diária)</div>
+      <code>saldo_calculado = saldo_ini + total_entradas − total_saidas</code><br>
+      <code>prova = saldo_calculado == saldo_final_extrato</code> → <strong>BATEU</strong> / <strong>NÃO BATEU</strong><br><br>
+      <strong>Confronto Extrato × Contas a Pagar:</strong><br>
+      <code>total_debitos_extrato == total_contas_pagas + tarifas_bancarias + outros</code><br>
+      <span style="font-size:10px;color:var(--text-muted)">Classifica cada débito do extrato em CMV, CMO, OPEX ou Empréstimo usando a planilha/CloudFy de contas a pagar.</span>
+    </div>
+
+    <div class="alert info">
+      <div class="alert-icon">🤖</div>
+      <div><strong>Automação IA:</strong> Todas as taxas e prazos ficam pré-definidos no prompt. O operador envia: (1) extrato do dia, (2) fat. CloudFy do dia e do dia anterior. A IA aplica automaticamente o histórico de recebimento, calcula esperado vs. recebido, identifica divergências e monta a conciliação completa.</div>
+    </div>
+  </div>
+
+  <div class="step source-calc">
+    <div class="step-title">3.3 DRE Diária <span class="source-tag tag-calc">CÁLCULO</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <div class="data-box">
+        <code>RECEITA BRUTA = faturamento_bruto</code><br>
+        <code>(-) DEDUÇÕES = cancelamentos + taxa_debito + taxa_credito</code><br>
+        <code>(=) RECEITA LÍQUIDA = RB − deduções</code><br>
+        <code>(-) CMV = boletos_cmv + brindes</code><br>
+        <code>(=) LUCRO BRUTO = RL − CMV</code><br>
+        <code>(-) DESP. OPERAC. = opex_boletos + retiradas_cmo + estornos</code><br>
+        <code>(=) RESULTADO OPERACIONAL = LB − desp_operac</code><br><br>
+        ⚠️ <strong>Nota:</strong> Empréstimos entre lojas NÃO entram na DRE (movimentação financeira).
+      </div>
+    </div>
+  </div>
+
+  <div class="step source-calc">
+    <div class="step-title">3.4 Indicadores Operacionais <span class="source-tag tag-calc">CÁLCULO</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <div class="data-box">
+        <code>% cancelamento = cancel_total / fat_bruto × 100</code><br>
+        <code>ticket_medio_cancel = cancel_total / cancel_pedidos</code><br>
+        <code>% retiradas = retirada_total / fat_bruto × 100</code><br>
+        <code>% brindes = brinde_total / fat_bruto × 100</code><br>
+        <code>% mix_pgto = forma_pgto / fat_bruto × 100</code> (para cada forma)<br>
+        <code>liquido_forma = bruto_forma × (1 − taxa)</code> (para déb/créd)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     FASE 4 — ENTREGÁVEIS               -->
+<!-- ═══════════════════════════════════════ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">4</div>
+    <div>
+      <div class="phase-title">Montagem dos Entregáveis</div>
+      <div class="phase-sub">Saída: HTML (3 abas) + 2 textos WhatsApp</div>
+    </div>
+  </div>
+
+  <div class="step source-ia">
+    <div class="step-title">4.1 Relatório HTML — 3 Abas <span class="source-tag tag-ia">IA</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <table>
+        <tr><th>Aba</th><th>Conteúdo</th><th>Finalidade</th></tr>
+        <tr><td><strong>💰 Financeiro</strong></td><td>Big numbers (saldo, entradas, saídas, faturamento) + Faturamento detalhado + Contas pagas + Conciliação + DRE (expansível)</td><td>Consulta interativa</td></tr>
+        <tr><td><strong>📸 Print Financeiro</strong></td><td>Tudo aberto e compacto em fluxo contínuo — otimizado para screenshot único longo</td><td>Print → WhatsApp</td></tr>
+        <tr><td><strong>🔍 Caixa & Auditoria</strong></td><td>Big numbers (caixas, cancelamentos, retiradas, brindes, sangrias) + Detalhamento de cada</td><td>Print → WhatsApp</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="step source-ia">
+    <div class="step-title">4.2 Textos WhatsApp — 2 mensagens <span class="source-tag tag-ia">IA</span> <span class="auto-badge auto-full">✅ Automatizável</span></div>
+    <div class="step-body">
+      <table>
+        <tr><th>Mensagem</th><th>Seções</th></tr>
+        <tr><td><strong>Msg 1: Financeiro</strong></td><td>Fluxo de Caixa (saldo ini/fin, entradas, saídas) → Faturamento (bruto, líq, taxas, mix) → Canais → Saídas banco → Conciliação → DRE</td></tr>
+        <tr><td><strong>Msg 2: Operacional</strong></td><td>Caixas operados → Cancelamentos (total + motivos) → Retiradas → Brindes</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     FASE 5 — ENVIO                      -->
+<!-- ═══════════════════════════════════════ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">5</div>
+    <div>
+      <div class="phase-title">Envio ao CEO (Raphael)</div>
+      <div class="phase-sub">Canal: WhatsApp · Sequência de envio</div>
+    </div>
+  </div>
+
+  <div class="step source-manual">
+    <div class="step-title">5.1 Sequência de envio <span class="source-tag tag-manual">MANUAL</span></div>
+    <div class="step-body">
+      <table>
+        <tr><th>#</th><th>Ação</th><th>Conteúdo</th></tr>
+        <tr><td>1</td><td>Texto WhatsApp</td><td>Msg Financeiro (fluxo + faturamento + conciliação + DRE)</td></tr>
+        <tr><td>2</td><td>Print/Screenshot</td><td>Aba "Print Financeiro" do HTML (scroll completo)</td></tr>
+        <tr><td>3</td><td>Texto WhatsApp</td><td>Msg Caixa & Auditoria (caixas + cancelamentos + retiradas + brindes)</td></tr>
+        <tr><td>4</td><td>Print/Screenshot</td><td>Aba "Caixa & Auditoria" do HTML (scroll completo)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--     ROADMAP AUTOMAÇÃO                   -->
+<!-- ═══════════════════════════════════════ -->
+<div class="output-section">
+  <h3>🤖 Roadmap de Automação via IA</h3>
+
+  <table>
+    <tr><th>Nível</th><th>Descrição</th><th>Etapas Automatizadas</th><th>Esforço Manual</th></tr>
+    <tr>
+      <td><span class="auto-badge auto-manual" style="margin:0">Nível 0 — Atual</span></td>
+      <td>100% manual. Operador extrai, calcula, monta.</td>
+      <td>Nenhuma</td>
+      <td>~45 min</td>
+    </tr>
+    <tr>
+      <td><span class="auto-badge auto-partial" style="margin:0">Nível 1 — Curto prazo</span></td>
+      <td>Operador extrai dados e envia ao Claude. IA calcula e monta relatório + texto WhatsApp.</td>
+      <td>Fases 3 e 4</td>
+      <td>~15 min (extração) + ~5 min (revisão)</td>
+    </tr>
+    <tr>
+      <td><span class="auto-badge auto-full" style="margin:0">Nível 2 — Médio prazo</span></td>
+      <td>Extrato Sicredi + exports CloudFy enviados como arquivos. IA lê tudo, processa e entrega relatório final.</td>
+      <td>Fases 2, 3 e 4</td>
+      <td>~5 min (upload + revisão)</td>
+    </tr>
+    <tr>
+      <td><span class="auto-badge auto-full" style="margin:0">Nível 3 — Longo prazo</span></td>
+      <td>Integração API Sicredi + CloudFy. IA puxa dados automaticamente, processa e entrega. Operador só revisa.</td>
+      <td>Fases 1, 2, 3 e 4</td>
+      <td>~2 min (revisão + envio)</td>
+    </tr>
+  </table>
+
+  <div class="alert ok" style="margin-top:16px;">
+    <div class="alert-icon">🎯</div>
+    <div><strong>Próximo passo recomendado:</strong> Implementar Nível 1 imediatamente — já funciona hoje com Claude. O operador extrai os dados (extrato + CloudFy), cola/envia no chat, e a IA gera o relatório HTML + textos WhatsApp em ~2 minutos.</div>
+  </div>
+</div>
+
+<!-- PARÂMETROS FIXOS -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-num">📌</div>
+    <div>
+      <div class="phase-title">Parâmetros Fixos do Relatório</div>
+      <div class="phase-sub">Taxas, nomenclatura, regras de negócio</div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Parâmetro</th><th>Valor</th><th>Nota</th></tr>
+    <tr><td>Taxa Débito</td><td><code>0,99%</code></td><td>Liquidação D+1</td></tr>
+    <tr><td>Taxa Crédito</td><td><code>2,70%</code> (1,59% + 1,11%)</td><td>Liquidação D+1</td></tr>
+    <tr><td>PIX</td><td><code>0,00%</code></td><td>Liquidação D+0</td></tr>
+    <tr><td>Dinheiro</td><td>Sem taxa</td><td>Liquidação Semanal</td></tr>
+    <tr><td>Voucher / Pgto Online</td><td>Sem taxa</td><td>Liquidação D+30</td></tr>
+    <tr><td>Vendas a Prazo (Colab.)</td><td>Sem taxa</td><td>Desconto em Folha</td></tr>
+    <tr><td>D-1</td><td>Fechamento do dia útil anterior</td><td>Padrão</td></tr>
+    <tr><td>D-3</td><td>Fechamento de sexta (quando cai no weekend)</td><td>Emissão na segunda</td></tr>
+    <tr><td>Empréstimos entre lojas</td><td>Não entra na DRE</td><td>Movimentação financeira</td></tr>
+    <tr><td>Banco</td><td>Sicredi</td><td>Conta corrente da unidade</td></tr>
+    <tr><td>ERP</td><td>CloudFy</td><td>Gestão de PDV</td></tr>
+  </table>
+</div>
+
+<div class="stamp">📋 POP — Fechamento Diário de Loja · Ragga Gestão + Educação · Versão 1.0 · Maio 2026</div>
+</div>
+</body>
+</html>
